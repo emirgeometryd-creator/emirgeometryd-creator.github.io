@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Penalty Shootout Game</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <h1>⚽ Penalty Shootout Tournament</h1>
+
+<!-- 🏆 MENU / BRACKET SCREEN -->
+<div id="menu">
+  <h2>🏆 Tournament Bracket</h2>
+
+  <div id="bracket">
+    <div class="match" id="m1">Quarter Final</div>
+    <div class="match" id="m2">Semi Final</div>
+    <div class="match" id="m3">Final</div>
+  </div>
+
+  <button id="start">Start Match</button>
+</div>
+
+<!-- ⚽ GAME -->
+<div id="stadium">
+
+  <h2 id="round">Quarter Final</h2>
+
+  <div id="score">
+    Goals: <span id="goals">0</span> |
+    Shots: <span id="shots">0</span>/5
+  </div>
+
+  <div id="celebration"></div>
+
+  <div id="field">
+
+    <div id="goal">
+
+      <div id="keeper">
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left-arm"></div>
+        <div class="arm right-arm"></div>
+        <div class="leg left-leg"></div>
+        <div class="leg right-leg"></div>
+      </div>
+
+    </div>
+
+    <div id="ball">⚽</div>
+
+  </div>
+
+  <div id="controls">
+
+    <button class="zone" data-x="-100" data-y="-100">↖</button>
+    <button class="zone" data-x="0" data-y="-100">↑</button>
+    <button class="zone" data-x="100" data-y="-100">↗</button>
+
+    <button class="zone" data-x="-100" data-y="0">←</button>
+    <button class="zone" data-x="0" data-y="0">•</button>
+    <button class="zone" data-x="100" data-y="0">→</button>
+
+    <button class="zone" data-x="-100" data-y="100">↙</button>
+    <button class="zone" data-x="0" data-y="100">↓</button>
+    <button class="zone" data-x="100" data-y="100">↘</button>
+
+  </div>
+
+  <p id="result">Choose your shot!</p>
+
+  <button id="restart">Restart</button>
+
+</div>
+
+<!-- 🔊 CROWD SOUND -->
+<audio id="crowd"
+src="https://www.soundjay.com/human/crowd-cheer-01.mp3"></audio>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
