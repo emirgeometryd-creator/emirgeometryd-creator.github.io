@@ -11,64 +11,63 @@ const shotsText = document.getElementById("shots");
 const roundText = document.getElementById("round");
 
 const restartBtn = document.getElementById("restart");
-const startBtn = document.getElementById("start");
-
 const crowd = document.getElementById("crowd");
 
-const menu = document.getElementById("menu");
-const stadium = document.getElementById("stadium");
-
-const matches = [
-  document.getElementById("m1"),
-  document.getElementById("m2"),
-  document.getElementById("m3")
-];
-
-const rounds = ["Quarter Final", "Semi Final", "Final"];
-
-let currentRound = 0;
 let goals = 0;
 let shots = 0;
+let round = 1;
+
 let shotHistory = [];
-let matchIndex = 0;
-let gameStarted = false;
 
-/* START GAME */
-startBtn.addEventListener("click", () => {
-  gameStarted = true;
-  menu.style.display = "none";
-  stadium.style.display = "block";
+function resetPositions(){
+  ball.style.transform = "translate(0,0)";
+  keeper.style.transform = "translateX(0)";
+}
 
-  matches[0].classList.add("active");
+function getKeeperMove() {
 
-  crowd.volume = 0.5;
-  crowd.loop = true;
-  crowd.play();
-});
+  const difficulty =
+    document.getElementById("difficulty").value;
 
-/* SMART GK */
-function getKeeperMove(){
-
-  const difficulty = 0.35 + currentRound * 0.25;
   const positions = [-100, 0, 100];
 
-  if(Math.random() < difficulty && shotHistory.length > 1){
-    const avg = shotHistory.reduce((a,b)=>a+b,0) / shotHistory.length;
+  if (difficulty === "legend") {
 
-    if(avg < -40) return -100;
-    if(avg > 40) return 100;
+    if (Math.random() < 0.8 && shotHistory.length > 0) {
+
+      const lastShot =
+        shotHistory[shotHistory.length - 1];
+
+      if (lastShot < -40) return -100;
+      if (lastShot > 40) return 100;
+      return 0;
+    }
+
+    return positions[Math.floor(Math.random() * 3)];
+  }
+
+  const aiDifficulty = 0.35 + round * 0.15;
+
+  if (Math.random() < aiDifficulty &&
+      shotHistory.length > 1) {
+
+    const avg =
+      shotHistory.reduce((a,b)=>a+b,0) /
+      shotHistory.length;
+
+    if (avg < -40) return -100;
+    if (avg > 40) return 100;
     return 0;
   }
 
   return positions[Math.floor(Math.random()*3)];
 }
 
-/* SHOTS */
 zones.forEach(zone => {
 
   zone.addEventListener("click", () => {
 
-    if(shots >= 5 || !gameStarted) return;
+    if (shots >= 5) return;
 
     const x = Number(zone.dataset.x);
     const y = Number(zone.dataset.y);
@@ -77,82 +76,73 @@ zones.forEach(zone => {
     shots++;
 
     ball.style.transform =
-      `translate(${x}px, ${-150 + y}px) scale(0.45)`;
+      `translate(${x}px, ${-150+y}px) scale(.45)`;
 
     const keeperX = getKeeperMove();
 
     keeper.style.transform =
-      `translateX(${keeperX}px) rotate(${keeperX/10}deg)`;
+      `translateX(${keeperX}px)`;
 
-    const save = Math.abs(keeperX - x) < 40;
+    const save =
+      Math.abs(keeperX - x) < 40;
 
     setTimeout(() => {
 
-      if(save){
+      if (save) {
+
         result.textContent = "🧤 SAVE!";
         celebration.textContent = "";
-        crowd.play();
+
       } else {
+
         goals++;
+
         result.textContent = "⚽ GOAL!";
-        celebration.textContent = "🎉 GOOOOAAALLL! 🎉";
+        celebration.textContent =
+          "🎉 GOOOOAAALLL! 🎉";
+
+        crowd.currentTime = 0;
         crowd.play();
 
-        setTimeout(()=> celebration.textContent="", 2000);
+        setTimeout(() => {
+          celebration.textContent = "";
+        }, 1500);
       }
 
       goalsText.textContent = goals;
       shotsText.textContent = shots;
 
-      if(shots === 5){
+      if (shots === 5) {
 
         setTimeout(() => {
 
-          if(goals >= 3){
+          if (goals >= 3) {
 
-            matches[matchIndex].classList.add("done");
-            matches[matchIndex].classList.remove("active");
+            round++;
 
-            matchIndex++;
+            goals = 0;
+            shots = 0;
+            shotHistory = [];
 
-            if(matches[matchIndex]){
-              matches[matchIndex].classList.add("active");
-            }
+            goalsText.textContent = 0;
+            shotsText.textContent = 0;
 
-            currentRound++;
+            roundText.textContent =
+              `Round ${round}`;
 
-            if(currentRound >= rounds.length){
-
-              result.textContent = "🏆 YOU WIN THE TOURNAMENT!";
-              stadium.style.display = "none";
-              menu.style.display = "block";
-
-            } else {
-
-              result.textContent = "NEXT ROUND!";
-              goals = 0;
-              shots = 0;
-
-              goalsText.textContent = 0;
-              shotsText.textContent = 0;
-
-              roundText.textContent = rounds[currentRound];
-            }
+            result.textContent =
+              `✅ Round ${round - 1} Won!`;
 
           } else {
 
-            result.textContent = "❌ ELIMINATED!";
-            stadium.style.display = "none";
-            menu.style.display = "block";
+            result.textContent =
+              "❌ Eliminated! Press Restart.";
           }
 
         }, 800);
       }
 
-      setTimeout(() => {
-        ball.style.transform = "translate(0,0)";
-        keeper.style.transform = "translateX(0)";
-      }, 600);
+      setTimeout(resetPositions, 600);
 
     }, 600);
 
@@ -160,27 +150,20 @@ zones.forEach(zone => {
 
 });
 
-/* RESTART */
 restartBtn.addEventListener("click", () => {
 
-  currentRound = 0;
   goals = 0;
   shots = 0;
+  round = 1;
   shotHistory = [];
-  matchIndex = 0;
 
   goalsText.textContent = 0;
   shotsText.textContent = 0;
 
-  roundText.textContent = rounds[0];
-
-  matches.forEach(m => {
-    m.classList.remove("done","active");
-  });
+  roundText.textContent = "Round 1";
 
   result.textContent = "Choose your shot!";
   celebration.textContent = "";
 
-  stadium.style.display = "none";
-  menu.style.display = "block";
+  resetPositions();
 });
